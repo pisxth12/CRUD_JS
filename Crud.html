@@ -1,0 +1,184 @@
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+
+    <style>
+      .container {
+        justify-content: center;
+        margin: auto;
+        background-color: #212121;
+        color: #ffffff;
+        width: 100%;
+        max-width: 500px;
+        margin-top: 50px;
+        padding: 30px 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .input_content,
+      .result {
+        width: 100%; /* full width of container */
+        display: flex;
+        flex-direction: column;
+      }
+
+      .result ul {
+        width: 100%; /* match input width */
+        padding: 0;
+        list-style: none;
+      }
+
+      .input_content {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 30px;
+        width: 100%;
+      }
+      .input_content input {
+        flex: 1;
+        padding: 10px;
+        font-size: 16px;
+        border-radius: 5px;
+        border: none;
+      }
+      .input_content button {
+        padding: 10px 20px;
+        font-size: 16px;
+        background-color: #4caf50;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      .result ul {
+        list-style-type: none;
+        padding: 0;
+        width: 100%;
+      }
+      .result li {
+        background-color: #333333;
+        margin-bottom: 10px;
+        padding: 15px;
+        border-radius: 5px;
+        width: 100%;
+        box-sizing: border-box;
+        transition: transform 0.2s;
+      }
+      .result li:hover {
+        transform: scale(1.02);
+      }
+      .result2 {
+        display: flex;
+        justify-content: space-between;
+      }
+      .btn-delete,
+      #edit {
+        padding: 10px 20px;
+        background-color: red;
+        border: 2px solid white;
+        border-radius: 5px;
+        color: white;
+        font-weight: bold;
+      }
+      #edit {
+        background-color: yellow;
+        color: #212121;
+      }
+      #cancel_btn {
+        background-color: gray;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="input_content">
+        <input type="text" id="names" placeholder="Enter name..." />
+        <input type="text" id="gender" placeholder="Enter gender..." />
+        <button id="AddorUpdate_btn" onclick="AddorUpdate_btn">Add</button>
+        <button id="cancel_btn">Cancel</button>
+      </div>
+
+      <div class="result">
+        <ul id="list"></ul>
+      </div>
+    </div>
+  </body>
+  <script>
+    const names = document.getElementById("names");
+    const gender = document.getElementById("gender");
+    const AddorUpdate_btn = document.getElementById("AddorUpdate_btn");
+    const list = document.getElementById("list");
+    const cancel_btn = document.getElementById("cancel_btn");
+    const delete_btn = document.getElementById("delete_btn");
+
+    let items = [];
+    let editingIndex = null;
+
+    AddorUpdate_btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      if (names.value === "" || gender.value === "") {
+        alert("Put the damn value mf");
+        return;
+      }
+      if (editingIndex !== null) {
+        items[editingIndex] = { names: names.value, gender: gender.value };
+        editingIndex = null;
+        AddorUpdate_btn.textContent = "Add";
+      } else {
+        items.push({ names: names.value, gender: gender.value });
+      }
+
+      names.value = "";
+      gender.value = "";
+      handleAdd();
+    });
+
+    function handleEdit(index) {
+      names.value = items[index].names;
+      gender.value = items[index].gender;
+      editingIndex = index;
+      AddorUpdate_btn.textContent = "Update";
+    }
+
+    cancel_btn.addEventListener("click", function () {
+      handleCancel();
+    });
+
+    function handleCancel() {
+      names.value = "";
+      gender.value = "";
+    }
+
+    items.forEach((item) => {
+      list.innerHTML += `<li>Name : ${item.names} , Gender : ${item.gender}</li>`;
+    });
+
+    // cancel
+
+    function handleDelete(index) {
+      items.splice(index, 1);
+      handleAdd();
+    }
+
+    function handleAdd() {
+      list.innerHTML = "";
+      items.forEach((item, index) => {
+        list.innerHTML += `
+        <li class="result2">
+          <div >   
+           Name : ${item.names} <br>
+           Gender : ${item.gender}   
+          </div>
+            <button class="btn-delete" id="delete_btn" onclick="handleDelete(${index})">Delete</button>
+            <div  id="edit" onclick="handleEdit(${index})">Edit</div> 
+        </li>
+      `;
+      });
+    }
+  </script>
+</html>
